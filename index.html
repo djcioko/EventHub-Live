@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eveniment Privat Live — 3 Scene (GitHub Test)</title>
+<style>
+:root{
+  --bg:#070510;
+  --pn:#130f24;
+  --pn2:#1b1533;
+  --bd:#2e2554;
+  --tx:#f5f3ff;
+  --mu:#a39ac9;
+  --gold:#ffd166;
+  --gold2:#ff9f1c;
+  --ok:#4ade80;
+  --warn:#fbbf24;
+  --err:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+
+.app{display:grid;grid-template-columns:minmax(325px,415px) 1fr;height:100vh;overflow:hidden}
+.panel{background:var(--pn);border-right:1px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.hdr h1{margin:0;font-size:15px;letter-spacing:.05em;color:var(--gold)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--pn2);border:1px solid var(--bd);color:var(--mu)}
+.pill.ok{color:var(--ok);border-color:rgba(74,222,128,.35)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.pill.err{color:var(--err);border-color:rgba(248,113,113,.35)}
+
+.box{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.box h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;background:#0c0918;color:var(--tx);border:1px solid #382d63;border-radius:8px;padding:8px 10px;font:inherit}
+input[type=checkbox]{width:auto;margin-right:6px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chk{display:flex;align-items:center;margin-top:8px;font-size:12.5px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+button{border-radius:8px;padding:8px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #382d63;background:#0f0b1f;color:var(--tx)}
+button.pri{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#161004;border:0}
+button.active-scene{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#161004;border:0}
+button:hover{filter:brightness(1.08)}
+
+.log{max-height:125px;overflow-y:auto;background:#0a0715;border:1px solid #261e45;border-radius:8px;padding:8px;font-size:11px;color:var(--mu);margin-top:8px}
+.log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+
+/* SCENĂ PRINCIPALĂ */
+.stage{position:relative;display:flex;flex-direction:column;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 10%,rgba(255,209,102,.16),transparent 55%),var(--bg)}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(10,7,20,.8);backdrop-filter:blur(6px);z-index:5}
+.scene-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.stage-body{flex:1;min-height:0;padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+
+.scene-view{display:none;flex-direction:column;gap:12px;flex:1}
+.scene-view.active{display:flex}
+
+.banner{background:rgba(20,16,38,.9);border:1.5px solid rgba(255,209,102,.38);border-radius:16px;padding:16px 20px}
+.banner-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:800}
+.banner-title{margin:4px 0;font-size:24px;font-weight:900}
+.banner-sub{color:var(--mu);font-size:13px}
+
+/* SCENA 1: COVORUL ROȘU */
+.carpet{background:linear-gradient(180deg,rgba(127,29,29,.28),rgba(20,16,38,.92));border:1.5px solid rgba(255,209,102,.45);border-radius:16px;padding:16px;flex:1}
+.carpet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:10px}
+.guest-card{background:#0e0a1d;border:1px solid #352b5e;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.guest-card.vip{border-color:var(--gold);box-shadow:0 0 14px rgba(255,209,102,.22)}
+.guest-name{font-weight:800;font-size:13.5px}
+.guest-meta{font-size:11.5px;color:var(--mu)}
+
+/* SCENA 2: CONSTRUIM PETRECEREA */
+.meter-card{background:rgba(19,15,36,.9);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.meter-top{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px}
+.meter{height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.meter-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s ease}
+.parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.part-box{background:#0e0a1d;border:1px solid #2b224f;border-radius:12px;padding:12px}
+.part-box.unlocked{border-color:var(--ok);background:rgba(74,222,128,.08)}
+.part-title{font-weight:800;font-size:13px}
+.part-sub{font-size:11.5px;color:var(--mu);margin-top:3px}
+
+/* SCENA 3: INVITATUL SERII */
+.spotlight{background:radial-gradient(circle at 50% 25%,rgba(255,209,102,.22),rgba(19,15,36,.95) 70%);border:2px solid var(--gold);border-radius:18px;padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1}
+.star-name{font-size:32px;font-weight:950;color:var(--gold)}
+.star-sub{font-size:14px;color:#ede9fe}
+.pool-line{font-size:12.5px;color:var(--mu);max-width:720px}
+
+body.screen-mode .panel,body.screen-mode .only-ctrl{display:none}
+body.screen-mode .app{grid-template-columns:1fr}
+
+@media(max-width:960px){
+  body:not(.screen-mode) .app{grid-template-columns:1fr;height:auto;overflow:auto}
+  body:not(.screen-mode) .stage{height:auto;min-height:85vh}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <div class="hdr">
+      <h1>EVENIMENT LIVE • 3 SCENE</h1>
+      <div class="pills">
+        <span class="pill" id="stWs">WS off</span>
+        <span class="pill ok" id="stSave">Salvat</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Alege Scena Activă</h2>
+      <div class="btns" style="margin-top:0">
+        <button type="button" id="cScene1">1. Recepție / Covor</button>
+        <button type="button" id="cScene2">2. Construim Petrecerea</button>
+        <button type="button" id="cScene3">3. Invitatul Serii</button>
+      </div>
+      <label for="evName">Nume eveniment</label>
+      <input id="evName" value="Evenimentul Privat din Live">
+      <div class="row">
+        <div>
+          <label for="evHost">Cont Live</label>
+          <input id="evHost" value="@contul_meu">
+        </div>
+        <div>
+          <label for="evGoal">Prag atmosferă</label>
+          <input id="evGoal" type="number" min="100" step="100" value="2000">
+        </div>
+      </div>
+      <div class="btns">
+        <button type="button" class="pri" id="bPickStar">★ Extrage Invitatul Serii</button>
+        <button type="button" id="bResetData">↻ Reset puncte & scenă</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>TikTok WebSocket</h2>
+      <label for="wsUrl">Adresă WebSocket</label>
+      <input id="wsUrl" value="ws://localhost:21213/">
+      <div class="chk">
+        <input type="checkbox" id="wsAuto">
+        <label for="wsAuto" style="margin:0">Conectare automată la repornire</label>
+      </div>
+      <div class="btns">
+        <button type="button" class="pri" id="bWsOn">Conectează</button>
+        <button type="button" id="bWsOff">Deconectează</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Simulator Live (Cuvinte / Tap / Share / Cadou)</h2>
+      <div class="row">
+        <div>
+          <label for="simNick">Nickname</label>
+          <input id="simNick" value="invitat_live">
+        </div>
+        <div>
+          <label for="simChat">Cuvânt în chat</label>
+          <input id="simChat" value="intra">
+        </div>
+      </div>
+      <div class="btns">
+        <button type="button" class="pri" id="bSimChat">💬 Chat</button>
+        <button type="button" class="pri" id="bSimTap">♥ Tap (+25)</button>
+        <button type="button" class="pri" id="bSimShare">↗ Share (+500)</button>
+        <button type="button" class="pri" id="bSimGift">🥂 Cadou (+1.000)</button>
+      </div>
+      <div class="log" id="logBox">Gata pentru testare pe GitHub. Schimbă scenele oricând.</div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <div class="scene-tabs">
+        <button type="button" id="tScene1">1. Recepție</button>
+        <button type="button" id="tScene2">2. Construim</button>
+        <button type="button" id="tScene3">3. Invitatul Serii</button>
+      </div>
+      <div class="pills">
+        <span class="pill warn" id="topHost">@contul_meu</span>
+        <span class="pill" id="topPts">0 pct</span>
+        <span class="pill" id="topPeople">0 intrați</span>
+      </div>
+      <div class="btns" style="margin:0">
+        <button type="button" class="pri only-ctrl" id="bOpenScreen">❐ Ecran Separat</button>
+        <button type="button" id="bFull">⛶ Full Screen</button>
+      </div>
+    </div>
+
+    <div class="stage-body">
+      <!-- SCENA 1 -->
+      <section class="scene-view" id="view1">
+        <div class="banner">
+          <div class="banner-kicker">SCENA 1 • RECEPȚIA EVENIMENTULUI PRIVAT</div>
+          <div class="banner-title" id="b1Title">Evenimentul Privat din Live</div>
+          <div class="banner-sub">Scrie <b>„intră”</b> sau <b>„vip”</b> în chat ca să apari pe covorul roșu și urcă prin tapuri, share sau cadouri!</div>
+        </div>
+        <div class="carpet">
+          <strong>🎟️ Invitați prezenți pe covorul roșu</strong>
+          <div class="carpet-grid" id="carpetGrid"></div>
+        </div>
+      </section>
+
+      <!-- SCENA 2 -->
+      <section class="scene-view" id="view2">
+        <div class="banner">
+          <div class="banner-kicker">SCENA 2 • CONSTRUIM PETRECEREA ÎN DIRECT</div>
+          <div class="banner-title" id="b2Title">Evenimentul Privat din Live</div>
+          <div class="banner-sub">Cuvinte cheie în chat: <b>decor</b> • <b>sampanie</b> • <b>muzica</b> • <b>tort</b> • <b>vip</b> • <b>artificii</b></div>
+        </div>
+        <div class="meter-card">
+          <div class="meter-top">
+            <span>PROGRES EVENIMENT</span>
+            <span id="m2Pct">0%</span>
+          </div>
+          <div class="meter"><div class="meter-fill" id="m2Fill"></div></div>
+        </div>
+        <div class="parts-grid" id="partsGrid"></div>
+      </section>
+
+      <!-- SCENA 3 -->
+      <section class="scene-view" id="view3">
+        <div class="banner">
+          <div class="banner-kicker">SCENA 3 • TOMBOLA / INVITATUL SERII</div>
+          <div class="banner-title" id="b3Title">Evenimentul Privat din Live</div>
+          <div class="banner-sub">Intră prin cuvânt în chat și participă prin tap / share / cadou pentru a fi extras pe ecran!</div>
+        </div>
+        <div class="spotlight">
+          <div class="pill warn">★ INVITATUL SERII ★</div>
+          <div class="star-name" id="starName">Niciunul extras încă</div>
+          <div class="star-sub" id="starSub">Apasă „Extrage Invitatul Serii” din panou</div>
+          <div class="pool-line" id="poolLine">Participanți în urnă: 0</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if (new URLSearchParams(location.search).get('screen') === '1') {
+  document.body.classList.add('screen-mode');
+}
+
+const KEY = 'eveniment_3scene_github_v1';
+const PARTS_DEF = [
+  { id: 'decor', title: '✨ Decor & Lumini', kw: /\b(decor|aur|neon|roz|lumini)\b/ },
+  { id: 'sampanie', title: '🍾 Bar & Șampanie', kw: /\b(sampanie|bautura|bar|vip)\b/ },
+  { id: 'muzica', title: '🎵 DJ & Muzică', kw: /\b(muzica|dj|melodie|dans)\b/ },
+  { id: 'tort', title: '🎂 Momentul Tortului', kw: /\b(tort|dulce|candy)\b/ },
+  { id: 'artificii', title: '🎆 Final & Artificii', kw: /\b(artificii|show|final)\b/ }
+];
+
+const state = {
+  scene: 1,
+  name: 'Evenimentul Privat din Live',
+  host: '@contul_meu',
+  goal: 2000,
+  points: 0,
+  wsUrl: 'ws://localhost:21213/',
+  wsAuto: false,
+  people: {},
+  unlocked: {},
+  starNick: ''
+};
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return;
+    if ([1, 2, 3].includes(Number(raw.scene))) state.scene = Number(raw.scene);
+    if (typeof raw.name === 'string') state.name = raw.name;
+    if (typeof raw.host === 'string') state.host = raw.host;
+    if (typeof raw.goal === 'number') state.goal = Math.max(100, raw.goal);
+    if (typeof raw.points === 'number') state.points = Math.max(0, raw.points);
+    if (typeof raw.wsUrl === 'string') state.wsUrl = raw.wsUrl;
+    if (typeof raw.wsAuto === 'boolean') state.wsAuto = raw.wsAuto;
+    if (raw.people && typeof raw.people === 'object') state.people = raw.people;
+    if (raw.unlocked && typeof raw.unlocked === 'object') state.unlocked = raw.unlocked;
+    if (typeof raw.starNick === 'string') state.starNick = raw.starNick;
+  } catch (e) {}
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    if ($('#stSave')) $('#stSave').textContent = 'Salvat ' + new Date().toLocaleTimeString('ro-RO');
+  } catch (e) {}
+}
+
+function logMsg(t) {
+  const b = $('#logBox');
+  if (!b) return;
+  const d = document.createElement('div');
+  d.textContent = `[${new Date().toLocaleTimeString('ro-RO')}] ${t}`;
+  b.prepend(d);
+  while (b.children.length > 50) b.lastChild.remove();
+}
+
+function addPerson(nick, addPts = 0, isVip = false) {
+  const u = String(nick || 'Invitat').trim().slice(0, 24) || 'Invitat';
+  if (!state.people[u]) state.people[u] = { nick: u, pts: 0, vip: false };
+  state.people[u].pts += addPts;
+  if (isVip) state.people[u].vip = true;
+  state.points += addPts;
+  return u;
+}
+
+function handleChat(nick, raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return;
+  const norm = txt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const isVip = /\b(vip)\b/.test(norm);
+  const u = addPerson(nick, 25, isVip);
+
+  PARTS_DEF.forEach(p => {
+    if (p.kw.test(norm)) state.unlocked[p.id] = true;
+  });
+
+  save();
+  render();
+  logMsg(`${u} -> "${txt}"`);
+}
+
+function setScene(num) {
+  state.scene = num;
+  save();
+  render();
+}
+
+function render() {
+  [1, 2, 3].forEach(n => {
+    const view = $('#view' + n);
+    if (view) view.classList.toggle('active', state.scene === n);
+    const tb = $('#tScene' + n);
+    if (tb) tb.classList.toggle('active-scene', state.scene === n);
+    const cb = $('#cScene' + n);
+    if (cb) cb.classList.toggle('active-scene', state.scene === n);
+  });
+
+  $('#b1Title').textContent = state.name || 'Eveniment Privat';
+  $('#b2Title').textContent = state.name || 'Eveniment Privat';
+  $('#b3Title').textContent = state.name || 'Eveniment Privat';
+  $('#topHost').textContent = state.host || '@contul_meu';
+  $('#topPts').textContent = `${state.points.toLocaleString('ro-RO')} pct`;
+
+  const list = Object.values(state.people).sort((a, b) => b.pts - a.pts);
+  $('#topPeople').textContent = `${list.length} intrați`;
+
+  $('#carpetGrid').innerHTML = list.length
+    ? list.map(p => `
+      <div class="guest-card ${p.vip ? 'vip' : ''}">
+        <span class="guest-name">${p.vip ? '👑 ' : '🎟️ '}${esc(p.nick)}</span>
+        <span class="guest-meta">${p.pts.toLocaleString('ro-RO')} puncte</span>
+      </div>`).join('')
+    : '<div style="color:var(--mu);font-size:12.5px">Nimeni pe covorul roșu încă. Scrie „intră” în chat!</div>';
+
+  const pct = Math.min(100, Math.round((state.points / Math.max(100, state.goal)) * 100));
+  $('#m2Pct').textContent = `${pct}%`;
+  $('#m2Fill').style.width = `${pct}%`;
+
+  $('#partsGrid').innerHTML = PARTS_DEF.map(p => {
+    const ok = !!state.unlocked[p.id];
+    return `
+      <div class="part-box ${ok ? 'unlocked' : ''}">
+        <div class="part-title">${ok ? '✅ ' : '⏳ '}${esc(p.title)}</div>
+        <div class="part-sub">${ok ? 'Deblocat din live!' : 'Așteaptă cuvânt în chat'}</div>
+      </div>`;
+  }).join('');
+
+  const star = state.starNick && state.people[state.starNick] ? state.people[state.starNick] : null;
+  $('#starName').textContent = star ? `👑 ${star.nick}` : 'Niciunul extras încă';
+  $('#starSub').textContent = star
+    ? `${star.pts.toLocaleString('ro-RO')} puncte • Invitatul evidențiat în ${state.name}`
+    : 'Apasă „Extrage Invitatul Serii” din panou';
+  $('#poolLine').textContent = list.length
+    ? `Participanți în urnă (${list.length}): ${list.map(x => x.nick).join(' • ')}`
+    : 'Participanți în urnă: 0';
+}
+
+function syncInputs() {
+  if ($('#evName')) $('#evName').value = state.name;
+  if ($('#evHost')) $('#evHost').value = state.host;
+  if ($('#evGoal')) $('#evGoal').value = state.goal;
+  if ($('#wsUrl')) $('#wsUrl').value = state.wsUrl;
+  if ($('#wsAuto')) $('#wsAuto').checked = state.wsAuto;
+}
+
+load();
+syncInputs();
+render();
+
+window.addEventListener('storage', e => {
+  if (e.key === KEY) {
+    load();
+    syncInputs();
+    render();
+  }
+});
+
+[1, 2, 3].forEach(n => {
+  if ($('#tScene' + n)) $('#tScene' + n).onclick = () => setScene(n);
+  if ($('#cScene' + n)) $('#cScene' + n).onclick = () => setScene(n);
+});
+
+if ($('#evName')) $('#evName').oninput = e => { state.name = e.target.value; save(); render(); };
+if ($('#evHost')) $('#evHost').oninput = e => { state.host = e.target.value; save(); render(); };
+if ($('#evGoal')) $('#evGoal').oninput = e => { state.goal = Math.max(100, Number(e.target.value) || 2000); save(); render(); };
+if ($('#wsAuto')) $('#wsAuto').onchange = e => { state.wsAuto = e.target.checked; save(); };
+
+if ($('#bPickStar')) {
+  $('#bPickStar').onclick = () => {
+    const keys = Object.keys(state.people);
+    if (!keys.length) {
+      logMsg('Nu există participanți în urnă încă.');
+      return;
+    }
+    state.starNick = keys[Math.floor(Math.random() * keys.length)];
+    state.scene = 3;
+    save();
+    render();
+    logMsg(`★ Invitat extras: ${state.starNick}`);
+  };
+}
+
+if ($('#bResetData')) {
+  $('#bResetData').onclick = () => {
+    state.points = 0;
+    state.people = {};
+    state.unlocked = {};
+    state.starNick = '';
+    save();
+    render();
+    logMsg('Datele scenei au fost resetate.');
+  };
+}
+
+if ($('#bSimChat')) {
+  $('#bSimChat').onclick = () => handleChat($('#simNick').value, $('#simChat').value);
+}
+if ($('#bSimTap')) {
+  $('#bSimTap').onclick = () => {
+    const u = addPerson($('#simNick').value, 25, false);
+    save();
+    render();
+    logMsg(`${u} +25 tap`);
+  };
+}
+if ($('#bSimShare')) {
+  $('#bSimShare').onclick = () => {
+    const u = addPerson($('#simNick').value, 500, false);
+    save();
+    render();
+    logMsg(`${u} +500 share`);
+  };
+}
+if ($('#bSimGift')) {
+  $('#bSimGift').onclick = () => {
+    const u = addPerson($('#simNick').value, 1000, true);
+    save();
+    render();
+    logMsg(`${u} +1.000 cadou VIP`);
+  };
+}
+
+let ws = null, wsTimer = null;
+function setWs(txt, cls) {
+  const p = $('#stWs');
+  if (!p) return;
+  p.textContent = txt;
+  p.className = 'pill ' + (cls || '');
+}
+function connectWs() {
+  clearTimeout(wsTimer);
+  if (ws) { try { ws.close(); } catch (e) {} }
+  const url = (($('#wsUrl') && $('#wsUrl').value) || state.wsUrl || 'ws://localhost:21213/').trim();
+  state.wsUrl = url;
+  save();
+  setWs('WS...', 'warn');
+  try {
+    ws = new WebSocket(url);
+    ws.onopen = () => { setWs('WS on', 'ok'); logMsg('Conectat la ' + url); };
+    ws.onclose = () => {
+      setWs('WS off', '');
+      if (state.wsAuto) wsTimer = setTimeout(connectWs, 3500);
+    };
+    ws.onerror = () => setWs('WS err', 'err');
+    ws.onmessage = ev => {
+      try {
+        const msg = JSON.parse(ev.data);
+        const evName = msg.event || msg.type || '';
+        const d = msg.data || msg;
+        const user = d.nickname || d.uniqueId || d.user || 'Invitat';
+        if (evName === 'chat') {
+          handleChat(user, String(d.comment || d.text || ''));
+        } else if (evName === 'like') {
+          addPerson(user, Math.max(1, Number(d.likeCount || d.repeatCount || 1)), false);
+          save();
+          render();
+        } else if (evName === 'share') {
+          addPerson(user, 500, false);
+          save();
+          render();
+        } else if (evName === 'gift') {
+          addPerson(user, Math.max(1, Number(d.diamondCount || d.repeatCount || 1)) * 1000, true);
+          save();
+          render();
+        }
+      } catch (e) {}
+    };
+  } catch (e) {
+    setWs('WS err', 'err');
+  }
+}
+function disconnectWs() {
+  state.wsAuto = false;
+  if ($('#wsAuto')) $('#wsAuto').checked = false;
+  save();
+  clearTimeout(wsTimer);
+  if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+  setWs('WS off', '');
+}
+
+if ($('#bWsOn')) $('#bWsOn').onclick = connectWs;
+if ($('#bWsOff')) $('#bWsOff').onclick = disconnectWs;
+if ($('#bOpenScreen')) {
+  $('#bOpenScreen').onclick = () => {
+    const u = new URL(location.href);
+    u.searchParams.set('screen', '1');
+    window.open(u.toString(), 'EcranEveniment3Scene', 'width=1024,height=768');
+  };
+}
+$('#bFull').onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+if (state.wsAuto) connectWs();
+</script>
+</body>
+</html>
